@@ -3209,6 +3209,7 @@ $form.Add_KeyDown({
             'R' {
                 $c = $form.ActiveControl
                 if ($c -is [System.Windows.Forms.TextBox]) { return }
+                if ($e.Alt) { return }
                 $e.SuppressKeyPress = $true
                 $bGrabar.PerformClick()
             }
