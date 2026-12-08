@@ -2668,12 +2668,19 @@ $dlgConf.Add_VisibleChanged({
     } catch {}
 })
 function AbrirConfiguracion($grupo) {
+    # Si la marca quedó pegada de un error anterior y la ventana no está, se limpia sola.
+    if ($script:confAbierta -and -not $dlgConf.Visible) { $script:confAbierta = $false }
     if ($script:confAbierta) { return }
     $script:confAbierta = $true
     $script:confFoco = $grupo
     EstablecerEstado 'Configuración. Tabulador para recorrer las opciones y Escape para cerrar.'
-    [void]$dlgConf.ShowDialog($form)
-    $script:confAbierta = $false
+    try {
+        [void]$dlgConf.ShowDialog($form)
+    } catch {
+        EstablecerEstado ('No pude abrir la configuración: ' + $_.Exception.Message)
+    } finally {
+        $script:confAbierta = $false
+    }
     EstablecerEstado 'Configuración cerrada.'
 }
 # Orden dentro de la configuración: volúmenes y casillas, Dispositivos, Controladora, Encoders, Samples, Sistema y Grabación
