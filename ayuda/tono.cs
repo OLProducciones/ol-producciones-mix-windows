@@ -16,7 +16,7 @@ namespace OlMix {
         public static string Analizar(string ruta) {
             try {
                 using (var lector = new NAudio.Wave.MediaFoundationReader(ruta)) {
-                    var prov = lector.ToSampleProvider();
+                    NAudio.Wave.ISampleProvider prov = new NAudio.Wave.SampleProviders.WaveToSampleProvider(lector);
                     int sr = prov.WaveFormat.SampleRate;
                     int ch = prov.WaveFormat.Channels;
                     // Mezcla a mono y diezma hacia ~11025 Hz
