@@ -4245,14 +4245,14 @@ function AlternarKeylock($pl) {
 # Comprobación automática de actualizaciones cada 90 minutos mientras la app está abierta
 $timerUpd = New-Object System.Windows.Forms.Timer
 $timerUpd.Interval = 5400000
-$timerUpd.Add_Tick({ & (Join-Path $Dir 'Comprobar-Actualizacion.ps1') })
+$timerUpd.Add_Tick({ Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$($Dir)\Comprobar-Actualizacion.ps1`"" -WindowStyle Hidden })
 $timerUpd.Start()
 
 $primero = New-Object System.Windows.Forms.Timer
 $primero.Interval = 6000
 $primero.Add_Tick({
     $primero.Stop()
-    & (Join-Path $Dir 'Comprobar-Actualizacion.ps1')
+    Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$($Dir)\Comprobar-Actualizacion.ps1`"" -WindowStyle Hidden
 })
 $restoBienvenida = 'Diez platos listos. Pulsa la barra espaciadora para cargar música. Control Alt V abre la configuración del micrófono y del volumen maestro.'
 $tBienvenida = New-Object System.Windows.Forms.Timer
@@ -4266,7 +4266,9 @@ $tConecta.Interval = 2500
 $tConecta.Add_Tick({
     $tConecta.Stop()
     # Sin audio de bienvenida (pedido del jefe, 8 dic 2026): al abrir solo habla el lector de pantalla.
-    Decir "Iniciando $Nombre."
+    $vBien = ''
+    try { $vBien = (Get-Content (Join-Path $Dir 'version.txt') -Raw).Trim() } catch {}
+    if ($vBien) { Decir "Iniciando $Nombre, versión $vBien." } else { Decir "Iniciando $Nombre." }
     $estado.Text = "Iniciando $Nombre. $restoBienvenida"
     $tBienvenida.Start()
 })
