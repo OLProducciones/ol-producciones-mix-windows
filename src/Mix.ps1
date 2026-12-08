@@ -1653,7 +1653,7 @@ $bAbout.Add_Click({
     $tb = New-Object System.Windows.Forms.TextBox
     $tb.Multiline = $true; $tb.ReadOnly = $true; $tb.ScrollBars = 'Vertical'; $tb.Dock = 'Fill'
     $tb.AccessibleName = 'Acerca de y licencia'
-    $ayuda = "Atajos de teclado: Barra espaciadora, cargar música en el plato donde estás. Teclas 1 a 9 y 0 suenan los pads de la página actual, y Control K cambia de página. Página 1, pads de ritmo que suenan encima de tus canciones y se apagan con la misma tecla: 1 tambores, 2 güiro de merengue, 3 merengue con bombo, 4 cumbia, 5 bachata, 6 salsa, 7 reguetón, 8 electrónica, 9 congas y 0 house. Página 2, efectos: 1 sirena de discoteca, 2 aplausos, 3 risa del público, 4 corneta reggaetón, 5 bajo, 6 campana, 7 flanger, 8 láser, 9 silbato y 0 trompeta; al darle otra vez a la misma tecla, el efecto se detiene rápido. Control más Shift más 1 a 9 y 0, reproducir o pausar los platos 1 a 10. F1 a F4, fundido hacia los platos 1 a 4, y Control más Shift más F1 a F6, fundido hacia los platos 5 a 10. F9, cambiar de banco de samples. F5 a F8, disparar los samples del banco actual. Intro, reproducir el plato donde estás cuando ya tiene música cargada. Control más M, mezcla manual: arranca el siguiente plato con música sin bajar los demás, y tú manejas los volúmenes. Control más Alt más F, encender o apagar los fundidos: apagados, al mezclar nadie baja poco a poco, el plato elegido suena al instante y los demás se pausan, y las mezclas siguen normales. Control más Alt más V, configuración del micrófono y del volumen maestro; Control más Alt más flecha arriba o abajo cambia el maestro, y con Mayúscula el micrófono. Control más Shift más M, encender o apagar el automix. En la biblioteca (tecla L), el botón Automix con esta lista deja las canciones que estás viendo en cola y el automix las va tocando solas, una tras otra, cargándolas en los platos libres. R, empezar o parar la grabación de la mezcla, que graba solo el audio del programa y no la voz del lector de pantalla (la primera vez eliges la carpeta; al parar se convierte sola al formato elegido). G, cambiar el formato de las grabaciones: MP3, M4A, WMA o WAV. H, abrir la lista de comandos. F, abrir la configuración en los samples del banco actual: con Tabulador recorres los samples, con Intro tocas el que elijas y con Escape cierras la configuración. Q, cue de DJ como en los programas profesionales: si el plato está sonando, la Q pausa y vuelve al punto de cue; si está en pausa, mantén la Q para escuchar desde el cue y suéltala para volver; si no hay cue, se fija donde estás. Con la coma y el punto mueves el cue de a poquito hasta dar en el golpe. Cada plato tiene su ecualizador de graves, medios y agudos y un filtro, en las barras debajo de cada plato, manejadas con las flechas. La Z marca el inicio de un lazo y la X marca el final y lo enciende; otra vez X lo apaga. Efectos del plato donde estás: V enciende o apaga el flanger, B el reverb, y mantener la N frena la canción como tornamesa parándose; al soltar la N arranca de nuevo. La W abre la onda de la canción del plato donde estás: se ve el dibujo del sonido y con las flechas te mueves de a 5 segundos con la posición hablada. Para clavar la mezcla en el golpe (beat-lock), mantén la A para empujar el plato poquito más rápido o la D poquito más lento, y suelta para volver a su velocidad. La K enciende o apaga el keylock del plato donde estás: con keylock, al cambiar la velocidad el tono no cambia, la voz no se hace ni ardilla ni monstruo. La T te dice el tono de la canción del plato donde estás (por ejemplo, La menor, 8A) y con qué tonos combina bien para mezclar; el programa lo calcula solo al cargar la canción y lo recuerda. Con la U quitas la voz del plato donde estás para hacer karaoke en vivo (sin voz, solo voz, y completa otra vez). Con la E saltas 4 tiempos adelante y con Shift más E, 4 tiempos atrás, usando el ritmo de la canción. Alt más 1 a 8 salta a un hot cue del plato donde estás; Alt más Shift más 1 a 8 fija ese hot cue, y se guarda solo para cada canción. I, encender o apagar el micrófono. Control más F1, eco, reverb y delay suave para la voz del micrófono. Shift más 2, eco claro solo para las canciones, se oye un rebote cada tercio de segundo. Shift más 5, el mismo eco claro pero solo para el micrófono. Control más Alt más B, igualar los BPM de los platos con música, y con Mayúscula añadida vuelve a la velocidad normal. Control más Alt más S, encender o apagar la igualación automática de BPM al mezclar: encendida, la canción que entra toma el ritmo de la que está sonando, estilo Virtual DJ. Avisos del tiempo: cuando a la canción de un plato le quedan 5 minutos, 1 minuto, 30 segundos y 10 segundos, suena una campanita y dice, por ejemplo, Al plato uno le quedan 5 minutos. L, abrir la biblioteca de música: busca por nombre escribiendo, con Intro cargas la canción elegida en el plato donde estás, y tiene listas de reproducción propias e historial de lo que sonó. P, packs de música libre para mezclar: eliges el género y se descarga a tu carpeta Documentos. C, preescucha: el plato donde estás suena en los audífonos, sin salir por el máster ni entrar a la grabación; otra vez C vuelve al máster. Punto y coma, cruzar el volumen entre platos de 10 en 10 por ciento: baja el plato que suena y sube el siguiente con música, hasta dejar solo el nuevo. Retroceso baja la velocidad de la canción y la tecla de avance la sube, para igualar el BPM a oído; Control Alt Mayúscula B vuelve a la velocidad normal. Control más O abre la ventana de configuración, que se recorre con Tabulador y se cierra con Escape. Ahí están los volúmenes del micrófono y del máster y las secciones: Dispositivos, para elegir los altavoces del máster con sus canales, los audífonos de la preescucha y el micrófono con su canal; Controladora, para conectar una controladora MIDI de DJ y asignar sus botones y perillas con Aprender; Encoders, para transmitir por internet con los encoders que quieras, estilo RadioBOSS, en MP3 por Icecast o Shoutcast, cada uno con su servidor, puerto, punto de montaje, usuario y contraseña, que se ve completa; Samples, con el banco y sus botones; Sistema, con las opciones generales; y Grabación, con el botón para grabar la mezcla y su formato. La barra de menús clásica se abre con la tecla Alt y se recorre con las flechas: menús Archivo, Configuración y Ayuda. En el menú Ayuda está la guía Capturar el audio del Mix en OBS, para grabar o transmitir la mezcla. En la sección Encoders de la configuración, la casilla Emitir con procesamiento decide si a los encoders va la mezcla tal como suena, con eco y efectos, o la mezcla limpia. En la configuración, la casilla Desarrollador avanzado deja activadas las actualizaciones automáticas cada 90 minutos. Y ahora son diez platos: Control más Shift más 1 a 9 y 0 los reproducen o pausan, F1 a F4 funden hacia los platos 1 a 4 y Control más Shift más F1 a F6 hacia los platos 5 a 10."
+    $ayuda = "Atajos de teclado: Barra espaciadora, cargar música en el plato donde estás. Teclas 1 a 9 y 0 suenan los pads de la página actual, y Control K cambia de página. Página 1, pads de ritmo que suenan encima de tus canciones y se apagan con la misma tecla: 1 tambores, 2 güiro de merengue, 3 merengue con bombo, 4 cumbia, 5 bachata, 6 salsa, 7 reguetón, 8 electrónica, 9 congas y 0 house. Página 2, efectos: 1 sirena de discoteca, 2 aplausos, 3 risa del público, 4 corneta reggaetón, 5 bajo, 6 campana, 7 flanger, 8 láser, 9 silbato y 0 trompeta; al darle otra vez a la misma tecla, el efecto se detiene rápido. Control más Shift más 1 a 9 y 0, reproducir o pausar los platos 1 a 10. F1 a F4, fundido hacia los platos 1 a 4, y Control más Shift más F1 a F6, fundido hacia los platos 5 a 10. F9, cambiar de banco de samples. F5 a F8, disparar los samples del banco actual. Intro, reproducir el plato donde estás cuando ya tiene música cargada. Control más M, mezcla manual: arranca el siguiente plato con música sin bajar los demás, y tú manejas los volúmenes. Control más Alt más F, encender o apagar los fundidos: apagados, al mezclar nadie baja poco a poco, el plato elegido suena al instante y los demás se pausan, y las mezclas siguen normales. Control más Alt más V, configuración del micrófono y del volumen maestro; Control más Alt más flecha arriba o abajo cambia el maestro, y con Mayúscula el micrófono. Control más Shift más M, encender o apagar el automix. En la biblioteca (tecla L), el botón Automix con esta lista deja las canciones que estás viendo en cola y el automix las va tocando solas, una tras otra, cargándolas en los platos libres. R, empezar o parar la grabación de la mezcla, que graba solo el audio del programa y no la voz del lector de pantalla (la primera vez eliges la carpeta; al parar se convierte sola al formato elegido). G, cambiar el formato de las grabaciones: MP3, M4A, WMA o WAV. H, abrir la lista de comandos. F, abrir la configuración en los samples del banco actual: con Tabulador recorres los samples, con Intro tocas el que elijas y con Escape cierras la configuración. Q, cue de DJ como en los programas profesionales: si el plato está sonando, la Q pausa y vuelve al punto de cue; si está en pausa, mantén la Q para escuchar desde el cue y suéltala para volver; si no hay cue, se fija donde estás. Con la coma y el punto mueves el cue de a poquito hasta dar en el golpe. Cada plato tiene su ecualizador de graves, medios y agudos y un filtro, en las barras debajo de cada plato, manejadas con las flechas. La Z marca el inicio de un lazo y la X marca el final y lo enciende; otra vez X lo apaga. Efectos del plato donde estás: V enciende o apaga el flanger, B el reverb, y mantener la N frena la canción como tornamesa parándose; al soltar la N arranca de nuevo. La W abre la onda de la canción del plato donde estás: se ve el dibujo del sonido y con las flechas te mueves de a 5 segundos con la posición hablada. Para clavar la mezcla en el golpe (beat-lock), mantén la A para empujar el plato poquito más rápido o la D poquito más lento, y suelta para volver a su velocidad. La K enciende o apaga el keylock del plato donde estás: con keylock, al cambiar la velocidad el tono no cambia, la voz no se hace ni ardilla ni monstruo. La T te dice el tono de la canción del plato donde estás (por ejemplo, La menor, 8A) y con qué tonos combina bien para mezclar; el programa lo calcula solo al cargar la canción y lo recuerda. Con la U quitas la voz del plato donde estás para hacer karaoke en vivo (sin voz, solo voz, y completa otra vez). Con la E saltas 4 tiempos adelante y con Shift más E, 4 tiempos atrás, usando el ritmo de la canción. La S te dice cuánto falta de la canción del plato donde estás. Mantén la Y para hablar por encima: la música se baja sola mientras hablas y vuelve a subir al soltar, como en la radio. Mientras grabas con la R, el programa guarda aparte un archivo con la lista de canciones y el minuto en que entró cada una. En el menú Archivo, Exportar historial del set guarda en Documentos la lista de lo que sonó hoy, con la hora de cada canción. Alt más 1 a 8 salta a un hot cue del plato donde estás; Alt más Shift más 1 a 8 fija ese hot cue, y se guarda solo para cada canción. I, encender o apagar el micrófono. Control más F1, eco, reverb y delay suave para la voz del micrófono. Shift más 2, eco claro solo para las canciones, se oye un rebote cada tercio de segundo. Shift más 5, el mismo eco claro pero solo para el micrófono. Control más Alt más B, igualar los BPM de los platos con música, y con Mayúscula añadida vuelve a la velocidad normal. Control más Alt más S, encender o apagar la igualación automática de BPM al mezclar: encendida, la canción que entra toma el ritmo de la que está sonando, estilo Virtual DJ. Avisos del tiempo: cuando a la canción de un plato le quedan 5 minutos, 1 minuto, 30 segundos y 10 segundos, suena una campanita y dice, por ejemplo, Al plato uno le quedan 5 minutos. L, abrir la biblioteca de música: busca por nombre escribiendo, con Intro cargas la canción elegida en el plato donde estás, y tiene listas de reproducción propias e historial de lo que sonó. P, packs de música libre para mezclar: eliges el género y se descarga a tu carpeta Documentos. C, preescucha: el plato donde estás suena en los audífonos, sin salir por el máster ni entrar a la grabación; otra vez C vuelve al máster. Punto y coma, cruzar el volumen entre platos de 10 en 10 por ciento: baja el plato que suena y sube el siguiente con música, hasta dejar solo el nuevo. Retroceso baja la velocidad de la canción y la tecla de avance la sube, para igualar el BPM a oído; Control Alt Mayúscula B vuelve a la velocidad normal. Control más O abre la ventana de configuración, que se recorre con Tabulador y se cierra con Escape. Ahí están los volúmenes del micrófono y del máster y las secciones: Dispositivos, para elegir los altavoces del máster con sus canales, los audífonos de la preescucha y el micrófono con su canal; Controladora, para conectar una controladora MIDI de DJ y asignar sus botones y perillas con Aprender; Encoders, para transmitir por internet con los encoders que quieras, estilo RadioBOSS, en MP3 por Icecast o Shoutcast, cada uno con su servidor, puerto, punto de montaje, usuario y contraseña, que se ve completa; Samples, con el banco y sus botones; Sistema, con las opciones generales; y Grabación, con el botón para grabar la mezcla y su formato. La barra de menús clásica se abre con la tecla Alt y se recorre con las flechas: menús Archivo, Configuración y Ayuda. En el menú Ayuda está la guía Capturar el audio del Mix en OBS, para grabar o transmitir la mezcla. En la sección Encoders de la configuración, la casilla Emitir con procesamiento decide si a los encoders va la mezcla tal como suena, con eco y efectos, o la mezcla limpia. En la configuración, la casilla Desarrollador avanzado deja activadas las actualizaciones automáticas cada 90 minutos. Y ahora son diez platos: Control más Shift más 1 a 9 y 0 los reproducen o pausan, F1 a F4 funden hacia los platos 1 a 4 y Control más Shift más F1 a F6 hacia los platos 5 a 10."
     $tb.Text = "$Nombre para Windows, versión $Version.`r`nCreado por Osvaldo Luis Ortiz Martínez.`r`n$ayuda`r`n`r`n$lic"
     $tb.Select(0,0)
     $bc = New-Object System.Windows.Forms.Button; $bc.Text = 'Cerrar'; $bc.DialogResult = 'OK'; $bc.Dock = 'Bottom'; $bc.Height = 40
@@ -1687,6 +1687,9 @@ function MostrarComandos {
         'T: te dice el tono de la canción del plato y con qué tonos combina para mezclar sin que choque',
         'U: quita la voz del plato para karaoke en vivo; otra vez deja solo la voz; otra vez vuelve la canción completa',
         'E: salta 4 tiempos adelante; con Shift, 4 tiempos atrás',
+        'S: te dice cuánto falta de la canción del plato donde estás',
+        'Y: mantén para hablar por encima; la música se baja sola mientras hablas',
+        'Menú Archivo, Exportar historial del set: guarda en Documentos lo que sonó hoy con la hora de cada canción',
         'W: ver la onda de la canción del plato donde estás; con las flechas te mueves de a 5 segundos y el lector dice la posición',
         'Ecualizador por plato: debajo de cada plato hay barras de graves, medios, agudos y filtro, se mueven con las flechas',
         'Alt más 1 a 8: salta al hot cue del plato donde estás; Alt más Shift más 1 a 8: fija el hot cue, se guarda por canción',
@@ -3034,6 +3037,21 @@ $form.Add_KeyDown({
             'D8' { $c = $form.ActiveControl; if ($c -is [System.Windows.Forms.TextBox]) { return }; $e.SuppressKeyPress = $true; TocarItem 7 }
             'D9' { $c = $form.ActiveControl; if ($c -is [System.Windows.Forms.TextBox]) { return }; $e.SuppressKeyPress = $true; TocarItem 8 }
             'D0' { $c = $form.ActiveControl; if ($c -is [System.Windows.Forms.TextBox]) { return }; $e.SuppressKeyPress = $true; TocarItem 9 }
+            'S' {
+                $c = $form.ActiveControl
+                if ($c -is [System.Windows.Forms.TextBox]) { return }
+                $pl = PlatoDesdeFoco
+                if ($pl -eq $null) { return }
+                $e.SuppressKeyPress = $true
+                DecirCuantoFalta $pl
+            }
+            'Y' {
+                $c = $form.ActiveControl
+                if ($c -is [System.Windows.Forms.TextBox]) { return }
+                if ($e.Shift) { return }
+                $e.SuppressKeyPress = $true
+                EmpezarHablar
+            }
             'U' {
                 $c = $form.ActiveControl
                 if ($c -is [System.Windows.Forms.TextBox]) { return }
@@ -3256,6 +3274,13 @@ $script:bibHistorial = Join-Path $Dir 'historial-musica.txt'
 
 function RegistrarHistorial($ruta) {
     try { Add-Content -Path $script:bibHistorial -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm') + '|' + $ruta) -Encoding UTF8 } catch {}
+    if ($script:grabando -and $script:grabSw -and $script:archivoGrab) {
+        try {
+            $t = $script:grabSw.Elapsed
+            $marca = '{0:00}:{1:00}' -f [int]$t.TotalMinutes, $t.Seconds
+            Add-Content -Path ($script:archivoGrab + '.canciones.txt') -Value ($marca + '  ' + [IO.Path]::GetFileNameWithoutExtension($ruta)) -Encoding UTF8
+        } catch {}
+    }
 }
 
 function RaicesBiblioteca {
@@ -3531,6 +3556,7 @@ function AjustarCue($pl, $delta) {
 # Hot cues: varios puntos de salto por canción, se guardan solos por archivo
 $script:hotCues = @{}
 $script:hotCuesArch = Join-Path $Dir 'hotcues.txt'
+$DirSet = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Ol Producciones Mix'
 function # Detección de tono (key): caché por canción en tonos.txt; se calcula en segundo plano
 $script:tonos = @{}
 $script:tonosArch = Join-Path $Dir 'tonos.txt'
@@ -3620,6 +3646,7 @@ CargarHotCues
 
 # Soltar la Q termina la escucha del cue y vuelve al punto
 $form.Add_KeyUp({
+        if ($e.KeyCode -eq 'Y') { TerminarHablar; return }
     param($s, $e)
     if ($e.KeyCode -eq 'Q') {
         foreach ($pl in $platos) { if ($pl.CueEscuchando) { TerminarEscuchaCue $pl } }
@@ -3884,6 +3911,59 @@ function MostrarOnda {
     [void]$d.ShowDialog($form)
 }
 
+# Cuánto falta de la canción (tecla S): tiempo restante y total hablados
+function DecirCuantoFalta($pl) {
+    if ([string]::IsNullOrWhiteSpace($pl.Archivo)) { EstablecerEstado "El plato $($pl.Num) no tiene música cargada."; return }
+    $dur = DuracionPlato $pl
+    if ($dur -le 0) { EstablecerEstado "No sé la duración de la canción del plato $($pl.Num)."; return }
+    $falta = [Math]::Max(0, $dur - (PosicionPlato $pl))
+    $mf = [int][Math]::Floor($falta / 60); $sf = [int][Math]::Round($falta % 60)
+    $md = [int][Math]::Floor($dur / 60); $sd = [int][Math]::Round($dur % 60)
+    EstablecerEstado ("Al plato $($pl.Num) le quedan $mf minutos y $sf segundos, de $md minutos y $sd segundos en total.")
+}
+
+# Modo radio / hablar encima (mantener la tecla Y): la música bajita mientras hablas
+$script:hablandoVols = $null
+function EmpezarHablar {
+    if ($script:hablandoVols -ne $null) { return }
+    $script:hablandoVols = @{}
+    foreach ($q in $platos) {
+        if ($q.Sonando -and -not [string]::IsNullOrWhiteSpace($q.Archivo)) {
+            $v = TomarVolumen $q
+            $script:hablandoVols[$q.Num] = $v
+            PonerVolumen $q ([int]($v * 0.3))
+        }
+    }
+    EstablecerEstado "Habla: la música está bajita mientras mantienes la Y. Suéltala y vuelve a subir."
+}
+function TerminarHablar {
+    if ($script:hablandoVols -eq $null) { return }
+    foreach ($q in $platos) {
+        if ($script:hablandoVols.ContainsKey($q.Num)) { PonerVolumen $q ([int]$script:hablandoVols[$q.Num]) }
+    }
+    $script:hablandoVols = $null
+    EstablecerEstado "La música volvió a su volumen."
+}
+
+# Exportar el historial del set a Documentos (menú Archivo)
+function ExportarHistorialSet {
+    if (-not (Test-Path $script:bibHistorial)) { EstablecerEstado "Todavía no hay historial de lo que sonó."; return }
+    try {
+        $hoy = Get-Date -Format 'yyyy-MM-dd'
+        $lineas = Get-Content -Path $script:bibHistorial -Encoding UTF8 | Where-Object { $_ -like "$hoy*" }
+        if (-not $lineas -or $lineas.Count -eq 0) { EstablecerEstado "Hoy no ha sonado nada todavía."; return }
+        if (-not (Test-Path $DirSet)) { New-Item -ItemType Directory -Path $DirSet -Force | Out-Null }
+        $destino = Join-Path $DirSet ("historial-set-" + (Get-Date -Format 'yyyyMMdd-HHmm') + ".txt")
+        $salida = @("Historial del set del $hoy, Ol Producciones Mix", "")
+        foreach ($ln in $lineas) {
+            $partes = $ln -split '\|', 2
+            if ($partes.Count -eq 2) { $salida += ($partes[0].Substring(11) + "  " + [IO.Path]::GetFileNameWithoutExtension($partes[1])) }
+        }
+        Set-Content -Path $destino -Value $salida -Encoding UTF8
+        EstablecerEstado ("Historial del set guardado en " + $destino + ", con " + $lineas.Count + " canciones.")
+    } catch { EstablecerEstado "No se pudo guardar el historial del set." }
+}
+
 # Quita la voz en vivo (tecla U): normal, sin voz para karaoke, o solo voz. Tecnología propia, sin complementos.
 function AlternarVoz($pl) {
     if ($pl.Modo -ne 'naudio' -or $pl.Voz -eq $null) { EstablecerEstado "Quitar la voz sirve con el motor de audio del programa en el plato $($pl.Num)."; return }
@@ -3965,6 +4045,9 @@ $miBib = New-Object System.Windows.Forms.ToolStripMenuItem('&Biblioteca de músi
 $miBib.ShortcutKeyDisplayString = 'L'
 $miBib.Add_Click({ AbrirBiblioteca })
 [void]$mArc.DropDownItems.Add($miBib)
+$miExp = New-Object System.Windows.Forms.ToolStripMenuItem('&Exportar historial del set')
+$miExp.Add_Click({ ExportarHistorialSet })
+[void]$mArc.DropDownItems.Add($miExp)
 $miSalir = New-Object System.Windows.Forms.ToolStripMenuItem('&Salir')
 $miSalir.ShortcutKeyDisplayString = 'Alt F4'
 $miSalir.Add_Click({ $form.Close() })
