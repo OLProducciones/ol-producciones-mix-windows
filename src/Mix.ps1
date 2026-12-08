@@ -4273,7 +4273,7 @@ $tBienvenida = New-Object System.Windows.Forms.Timer
 $tBienvenida.Interval = 3700
 $tBienvenida.Add_Tick({
     $tBienvenida.Stop()
-    Decir "$Nombre conectado."
+    Decir "O ele Producciones Mix conectado."
 })
 $tConecta = New-Object System.Windows.Forms.Timer
 $tConecta.Interval = 2500
@@ -4282,7 +4282,7 @@ $tConecta.Add_Tick({
     # Sin audio de bienvenida (pedido del jefe, 8 dic 2026): al abrir solo habla el lector de pantalla.
     $vBien = ''
     try { $vBien = (Get-Content (Join-Path $Dir 'version.txt') -Raw).Trim() } catch {}
-    Decir "Iniciando $Nombre."
+    Decir "Iniciando O ele Producciones Mix."
     $estado.Text = "Iniciando $Nombre. $restoBienvenida"
     $tBienvenida.Start()
 })
