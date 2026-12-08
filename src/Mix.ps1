@@ -4,6 +4,21 @@ Add-Type -AssemblyName System.Drawing
 
 $Nombre = 'Ol Producciones Mix'
 $Dir = $PSScriptRoot
+# Carpeta de datos compartida con la versión nueva (C++): las dos leen y escriben lo mismo
+$DirDatos = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Ol Producciones Mix'
+try { New-Item -ItemType Directory -Force -Path $DirDatos | Out-Null } catch {}
+foreach ($f in @('historial-musica.txt','niveles.txt','tonos.txt','hotcues.txt','bpm.txt')) {
+    try {
+        $viejo = Join-Path $Dir $f
+        $nuevo = Join-Path $DirDatos $f
+        if (-not (Test-Path $nuevo) -and (Test-Path $viejo)) { Copy-Item -Path $viejo -Destination $nuevo -Force }
+    } catch {}
+}
+try {
+    if (-not (Test-Path (Join-Path $DirDatos 'Listas')) -and (Test-Path (Join-Path $Dir 'Listas'))) {
+        Copy-Item -Path (Join-Path $Dir 'Listas') -Destination $DirDatos -Recurse -Force
+    }
+} catch {}
 $Version = '1.21'
 try { $Version = (Get-Content (Join-Path $Dir 'version.txt') -Raw).Trim() } catch {}
 
@@ -2804,6 +2819,10 @@ function CalcularBpmFondo($tipo, $archivo) {
 }
 function ObtenerBpm($pl) {
     if ($pl.BpmArchivo -eq $pl.Archivo -and $pl.Bpm -gt 0) { return $pl.Bpm }
+    if ($script:bpmCache.ContainsKey($pl.Archivo) -and [double]$script:bpmCache[$pl.Archivo] -gt 0) {
+        $pl.Bpm = [double]$script:bpmCache[$pl.Archivo]; $pl.BpmArchivo = $pl.Archivo
+        return $pl.Bpm
+    }
     $script:MotivoBpm = ''
     if (-not $velOk) { $script:MotivoBpm = 'el análisis de ritmo no está disponible'; return 0 }
     $ext = [IO.Path]::GetExtension($pl.Archivo).ToLower()
@@ -2827,6 +2846,7 @@ function ObtenerBpm($pl) {
     }
     try { $d = Join-Path $env:TEMP 'OlProduccionesMix-audio.log'; Add-Content -Path $d -Value ("{0} BPM {1}: {2} {3}" -f (Get-Date -Format s), $pl.Archivo, $b, $script:MotivoBpm) } catch {}
     $pl.Bpm = $b; $pl.BpmArchivo = $pl.Archivo
+    if ($b -gt 0) { GuardarBpmCache $pl.Archivo $b }
     return $b
 }
 function IgualarBpm {
@@ -3299,9 +3319,9 @@ $form.Add_KeyDown({
 # Función propia de Ol Producciones Mix, equivalente a la biblioteca de programas como Virtual DJ, hecha desde cero.
 $script:bibIndex = @()
 $script:bibRutas = @()
-$script:bibListasDir = Join-Path $Dir 'Listas'
+$script:bibListasDir = Join-Path $DirDatos 'Listas'
 try { New-Item -ItemType Directory -Force -Path $script:bibListasDir | Out-Null } catch {}
-$script:bibHistorial = Join-Path $Dir 'historial-musica.txt'
+$script:bibHistorial = Join-Path $DirDatos 'historial-musica.txt'
 
 function RegistrarHistorial($ruta) {
     try { Add-Content -Path $script:bibHistorial -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm') + '|' + $ruta) -Encoding UTF8 } catch {}
@@ -3586,13 +3606,30 @@ function AjustarCue($pl, $delta) {
 
 # Hot cues: varios puntos de salto por canción, se guardan solos por archivo
 $script:hotCues = @{}
-$script:hotCuesArch = Join-Path $Dir 'hotcues.txt'
+$script:hotCuesArch = Join-Path $DirDatos 'hotcues.txt'
 $DirSet = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Ol Producciones Mix'
 function # Detección de tono (key): caché por canción en tonos.txt; se calcula en segundo plano
 $script:tonos = @{}
-$script:tonosArch = Join-Path $Dir 'tonos.txt'
+$script:tonosArch = Join-Path $DirDatos 'tonos.txt'
 $script:niveles = @{}
-$script:nivelesArch = Join-Path $Dir 'niveles.txt'
+$script:nivelesArch = Join-Path $DirDatos 'niveles.txt'
+$script:bpmCache = @{}
+$script:bpmArch = Join-Path $DirDatos 'bpm.txt'
+function CargarBpmCache {
+    if (Test-Path $script:bpmArch) {
+        try {
+            foreach ($ln in (Get-Content -Path $script:bpmArch -Encoding UTF8)) {
+                $partes = $ln -split '\|', 2
+                if ($partes.Count -eq 2) { $script:bpmCache[$partes[0]] = [double]$partes[1] }
+            }
+        } catch {}
+    }
+}
+function GuardarBpmCache($ruta, $bpm) {
+    if ($bpm -le 0) { return }
+    $script:bpmCache[$ruta] = $bpm
+    try { Add-Content -Path $script:bpmArch -Value ($ruta + '|' + $bpm) -Encoding UTF8 } catch {}
+}
 function CargarNiveles {
     if (Test-Path $script:nivelesArch) {
         try {
@@ -3680,6 +3717,7 @@ function AnunciarTono($pl) {
     EstablecerEstado $msg
 }
 
+CargarBpmCache
 CargarNiveles
 CargarTonos
 CargarHotCues {
@@ -4048,6 +4086,7 @@ function TapRitmo($pl) {
     $bpm = [Math]::Round($bpm, 1)
     if ($pl -ne $null -and -not [string]::IsNullOrWhiteSpace($pl.Archivo)) {
         $pl.Bpm = $bpm
+        GuardarBpmCache $pl.Archivo $bpm
         EstablecerEstado ("Ritmo marcado: $bpm golpes por minuto, ya puesto en el plato $($pl.Num). Si quieres afinar, sigue dándole a la J.")
     } else {
         EstablecerEstado ("Ritmo marcado: $bpm golpes por minuto.")
