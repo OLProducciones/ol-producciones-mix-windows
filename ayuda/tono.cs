@@ -121,3 +121,29 @@ namespace OlMix {
         }
     }
 }
+namespace OlMix {
+    // Nivel medio de una canción (RMS en dB) para que todas suenen parejo. Propio, sin librerías.
+    public static class Nivel {
+        // Devuelve el RMS en dBFS (típico: -25 a -6). Devuelve -999 si no se puede.
+        public static double Analizar(string ruta) {
+            try {
+                using (var lector = new NAudio.Wave.MediaFoundationReader(ruta)) {
+                    NAudio.Wave.ISampleProvider prov = new NAudio.Wave.SampleProviders.WaveToSampleProvider(lector);
+                    int ch = prov.WaveFormat.Channels;
+                    float[] buf = new float[16384 * ch];
+                    double suma = 0; long n = 0;
+                    int leido;
+                    long maximo = (long)prov.WaveFormat.SampleRate * 120 * ch; // hasta 2 min bastan para medir
+                    while (n < maximo && (leido = prov.Read(buf, 0, buf.Length)) > 0) {
+                        for (int i = 0; i < leido; i++) { double v = buf[i]; suma += v * v; }
+                        n += leido;
+                    }
+                    if (n == 0) return -999;
+                    double rms = System.Math.Sqrt(suma / n);
+                    if (rms <= 0) return -999;
+                    return 20.0 * System.Math.Log10(rms);
+                }
+            } catch { return -999; }
+        }
+    }
+}
