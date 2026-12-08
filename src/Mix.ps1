@@ -4243,8 +4243,22 @@ function AlternarKeylock($pl) {
 }
 
 # Comprobación automática de actualizaciones cada 90 minutos mientras la app está abierta
+$timerUso = New-Object System.Windows.Forms.Timer
+$timerUso.Interval = 15000
+$timerUso.Add_Tick({
+    $ocupado = $false
+    foreach ($q in $platos) { if ($q.Sonando -and -not $q.Pausado) { $ocupado = $true; break } }
+    if (-not $ocupado -and $script:grabando) { $ocupado = $true }
+    $marca = Join-Path $env:TEMP 'OlProduccionesMix-en-uso.txt'
+    try {
+        if ($ocupado) { (Get-Date).ToString('o') | Set-Content -Path $marca -Encoding ASCII }
+        elseif (Test-Path $marca) { Remove-Item $marca -Force -ErrorAction SilentlyContinue }
+    } catch {}
+})
+$timerUso.Start()
+
 $timerUpd = New-Object System.Windows.Forms.Timer
-$timerUpd.Interval = 5400000
+$timerUpd.Interval = 300000
 $timerUpd.Add_Tick({ Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$($Dir)\Comprobar-Actualizacion.ps1`"" -WindowStyle Hidden })
 $timerUpd.Start()
 

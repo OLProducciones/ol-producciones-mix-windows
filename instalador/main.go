@@ -204,7 +204,7 @@ func main() {
 
 	// Tarea de actualización cada 90 minutos
 	cmdline := `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "` + filepath.Join(dest, "Comprobar-Actualizacion.ps1") + `"`
-	if run("schtasks.exe", "/create", "/f", "/tn", Task, "/tr", cmdline, "/sc", "minute", "/mo", "90", "/it") == nil {
+	if run("schtasks.exe", "/create", "/f", "/tn", Task, "/tr", cmdline, "/sc", "minute", "/mo", "5", "/it") == nil {
 		logf("Tarea programada creada")
 	}
 

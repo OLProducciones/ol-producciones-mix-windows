@@ -1,7 +1,8 @@
 ﻿# Busca la última versión de Ol Producciones Mix para Windows y la instala sola, sin preguntas.
+# Consulta ligera: lee un archivo JSON crudo del repositorio (no gasta el límite de la API de GitHub).
 param([switch]$Manual)
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
-$Repo = 'OLProducciones/ol-producciones-mix-windows'
+$JsonUrl = 'https://raw.githubusercontent.com/OLProducciones/ol-producciones-mix-windows/main/version-windows.json'
 $Dir = $PSScriptRoot
 $Version = '1.0'
 try { $Version = (Get-Content (Join-Path $Dir 'version.txt') -Raw).Trim() } catch {}
@@ -21,9 +22,19 @@ if (-not $Manual) {
     try { $da = (Get-Content (Join-Path $Dir 'desarrollador-avanzado.txt') -Raw).Trim(); if ($da -eq '0') { exit 0 } } catch {}
 }
 
+# No actualizar si el programa está en uso (mezclando o grabando): la marca la escribe
+# el Mix cada 15 segundos mientras suena; si es vieja, no cuenta.
+$marca = Join-Path $env:TEMP 'OlProduccionesMix-en-uso.txt'
+if (-not $Manual -and (Test-Path $marca)) {
+    try {
+        $edad = (Get-Date) - (Get-Item $marca).LastWriteTime
+        if ($edad.TotalSeconds -lt 90) { exit 0 }
+    } catch {}
+}
+
 try {
-    $resp = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = 'OlProduccionesMix' } -TimeoutSec 15
-    $tag = $resp.tag_name
+    $info = Invoke-RestMethod -Uri $JsonUrl -Headers @{ 'User-Agent' = 'OlProduccionesMix'; 'Cache-Control' = 'no-cache' } -TimeoutSec 15
+    $tag = [string]$info.version
     if (-not (EsMasNueva $tag $Version)) {
         if ($Manual) {
             Add-Type -AssemblyName System.Windows.Forms
@@ -31,11 +42,15 @@ try {
         }
         exit 0
     }
-    $asset = $resp.assets | Where-Object { $_.name -like '*.exe' } | Select-Object -First 1
-    if (-not $asset) { exit 0 }
-    try { (New-Object -ComObject SAPI.SpVoice).Speak("Ol Producciones Mix encontró la versión nueva $($tag -replace '[^0-9.]', '') y la está descargando. Cuando termine, el programa se cerrará un momento y volverá a abrir solo, ya actualizado.", 0) | Out-Null } catch {}
-    $destino = Join-Path $env:TEMP $asset.name
-    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $destino -TimeoutSec 300
+    $url = [string]$info.url
+    if (-not $url) { exit 0 }
+    try { (New-Object -ComObject SAPI.SpVoice).Speak("Ol Producciones Mix encontró la versión nueva $tag y la está descargando. Cuando termine, el programa se cerrará un momento y volverá a abrir solo, ya actualizado.", 0) | Out-Null } catch {}
+    $destino = Join-Path $env:TEMP ([IO.Path]::GetFileName($url))
+    Invoke-WebRequest -Uri $url -OutFile $destino -TimeoutSec 300
+    if ($info.sha256) {
+        $real = (Get-FileHash -Algorithm SHA256 $destino).Hash.ToLower()
+        if ($real -ne ([string]$info.sha256).ToLower()) { exit 0 }
+    }
     try { (New-Object -ComObject SAPI.SpVoice).Speak("Descarga lista. El Mix se cierra un momento para actualizarse y vuelve a abrir solo. No apagues la computadora.", 0) | Out-Null } catch {}
     Start-Process -FilePath $destino -WindowStyle Hidden
 } catch {
