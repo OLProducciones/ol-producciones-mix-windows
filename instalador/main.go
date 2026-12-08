@@ -120,6 +120,12 @@ func main() {
 	_, errPrev := os.Stat(filepath.Join(dest, "Lanzar.vbs"))
 	esActualizacion := errPrev == nil
 
+	// Avisar en voz alta ANTES de cerrar la app: en una actualización automática el
+	// programa se cierra de repente, y sin aviso parece que se dañó.
+	if esActualizacion {
+		run("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+			"(New-Object -ComObject SAPI.SpVoice).Speak('El Mix se cierra un momento para actualizarse y vuelve a abrir solo. No apagues la computadora.', 0) | Out-Null")
+	}
 	// Cerrar la app si esta abierta (si no, Windows bloquea NAudio.Core.dll y otros archivos)
 	if esActualizacion {
 		ps := "Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -and ($_.CommandLine -like '*Mix.ps1*' -or $_.CommandLine -like '*Lanzar.vbs*') -and $_.CommandLine -like '*" + strings.ReplaceAll(filepath.Base(dest), "'", "''") + "*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
@@ -203,12 +209,13 @@ func main() {
 	}
 
 	cerrar()
-	if !esActualizacion {
-		c := exec.Command("wscript.exe", filepath.Join(dest, "Lanzar.vbs"))
-		c.Dir = dest
-		if e := c.Start(); e != nil {
-			logf("No se pudo abrir la app: %v", e)
-		}
+	// Reabrir SIEMPRE, también al actualizar: la actualización debe dejar el programa abierto.
+	c := exec.Command("wscript.exe", filepath.Join(dest, "Lanzar.vbs"))
+	c.Dir = dest
+	if e := c.Start(); e != nil {
+		logf("No se pudo abrir la app: %v", e)
 	}
-	box(Title+" quedó instalado en "+dest+". Se abrirá ahora. Búscalo también en el menú Inicio y en el escritorio.", Title, 0x40)
+	if !esActualizacion {
+		box(Title+" quedó instalado en "+dest+". Se abrirá ahora. Búscalo también en el menú Inicio y en el escritorio.", Title, 0x40)
+	}
 }
