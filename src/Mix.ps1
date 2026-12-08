@@ -709,7 +709,15 @@ function LiberarPlato($pl) {
     $pl.Modo = ''
 }
 
+function NuevaCadenaPlana($pl) {
+    # Cadena minima de emergencia: lector, volumen y salida, sin efectos.
+    $prov = [NAudio.Wave.WaveExtensionMethods]::ToSampleProvider($pl.Reader)
+    $pl.Vol = New-Object NAudio.Wave.SampleProviders.VolumeSampleProvider($prov)
+    $pl.Vol.Volume = $pl.VolObjetivo / 100.0
+    return (Tapear $pl.Vol)
+}
 function NuevaCadena($pl) {
+    try {
     $prov = [NAudio.Wave.WaveExtensionMethods]::ToSampleProvider($pl.Reader)
     $pl.Lazo = $null
     if ($lazoOk) {
@@ -776,6 +784,11 @@ function NuevaCadena($pl) {
         }
     } catch {}
     return $final
+    } catch {
+        # Si cualquier efecto rompe la cadena, el plato suena igual con la cadena minima.
+        RegistroAudio ("NuevaCadena fallo, usando cadena minima: " + $_.Exception.Message)
+        try { return (NuevaCadenaPlana $pl) } catch { return $null }
+    }
 }
 
 function PrepararPlato($pl, $ruta) {
@@ -4389,18 +4402,30 @@ foreach ($it in $itemsBarra) {
 }
 $form.Controls.Add($barra2)
 
+function CerrarConLimite([scriptblock]$paso) {
+    # Cada paso de limpieza corre aparte con un limite de 3 segundos: si un driver de audio
+    # se queda pegado, la ventana cierra igual y el paso pegado se abandona.
+    try {
+        $t = [System.Threading.Tasks.Task]::Run($paso)
+        [void]$t.Wait(3000)
+    } catch {}
+}
 $form.Add_FormClosing({
-    ApagarMic
-    ApagarRitmos
-    foreach ($q in $platos) { PararPlato $q; LiberarPlato $q }
-    try { if ($script:cap) { $script:cap.StopRecording(); $script:cap.Dispose() } } catch {}
-    try { if ($script:writer) { $script:writer.Dispose() } } catch {}
+    CerrarConLimite { ApagarMic }
+    CerrarConLimite { ApagarRitmos }
+    CerrarConLimite { foreach ($q in $platos) { PararPlato $q } }
+    CerrarConLimite { foreach ($q in $platos) { LiberarPlato $q } }
+    CerrarConLimite { if ($script:cap) { $script:cap.StopRecording(); $script:cap.Dispose() } }
+    CerrarConLimite { if ($script:writer) { $script:writer.Dispose() } }
     try { $timerGrab.Stop() } catch {}
-    $timerRestante.Stop(); $timerUpd.Stop(); $timerFade.Stop(); $timerAuto.Stop(); $timerConv.Stop()
+    try { $timerRestante.Stop(); $timerUpd.Stop(); $timerFade.Stop(); $timerAuto.Stop(); $timerConv.Stop() } catch {}
     try { $timerRadio.Stop(); $timerMidi.Stop() } catch {}
-    foreach ($e in $script:encoders) { if ($e.Obj -ne $null) { try { $e.Obj.Parar() } catch {} } }
-    try { if ($ayudaCargada) { [OlMix.MidiEscucha]::Cerrar() } } catch {}
+    CerrarConLimite { foreach ($e in $script:encoders) { if ($e.Obj -ne $null) { $e.Obj.Parar() } } }
+    CerrarConLimite { if ($ayudaCargada) { [OlMix.MidiEscucha]::Cerrar() } }
 })
 
 [void]$form.ShowDialog()
 foreach ($q in $platos) { try { [Runtime.InteropServices.Marshal]::ReleaseComObject($q.Wmp) | Out-Null } catch {} }
+# Cierra el proceso por completo: sin esto, una tarea de analisis de BPM o tono que haya
+# quedado pegada en segundo plano dejaba el programa abierto aunque la ventana ya no se viera.
+try { [Environment]::Exit(0) } catch {}
