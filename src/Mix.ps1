@@ -2696,8 +2696,25 @@ function AbrirConfiguracion($grupo) {
     }
     EstablecerEstado 'Configuración cerrada.'
 }
+$grupoTeclas = New-Object System.Windows.Forms.GroupBox
+$grupoTeclas.Text = 'Teclas'
+$grupoTeclas.Width = 700; $grupoTeclas.Height = 72
+$grupoTeclas.AccessibleName = 'Mapa de teclas'
+$cbMapa = New-Object System.Windows.Forms.ComboBox
+$cbMapa.DropDownStyle = 'DropDownList'
+$cbMapa.Left = 12; $cbMapa.Top = 28; $cbMapa.Width = 660
+[void]$cbMapa.Items.Add('Mix de siempre')
+[void]$cbMapa.Items.Add('Ana Lucía: las letras A a J cargan la canción elegida en los platos 1 a 10')
+$cbMapa.AccessibleName = 'Mapa de teclas. Mix de siempre, o Ana Lucía, con las letras A a J para cargar en los platos 1 a 10. La barra espaciadora no cambia.'
+$cbMapa.SelectedIndex = $(if ($script:mapaTeclas -eq 'ana') { 1 } else { 0 })
+$cbMapa.Add_SelectedIndexChanged({
+    if ($cbMapa.SelectedIndex -eq 1) { $script:mapaTeclas = 'ana' } else { $script:mapaTeclas = 'siempre' }
+    try { Set-Content -Path $script:rutaMapa -Value $script:mapaTeclas -Encoding UTF8 } catch {}
+    if ($script:mapaTeclas -eq 'ana') { EstablecerEstado 'Mapa de Ana Lucía activo. Letras A a J cargan la canción elegida en los platos 1 a 10.' } else { EstablecerEstado 'Mapa de siempre activo.' }
+})
+$grupoTeclas.Controls.Add($cbMapa)
 # Orden dentro de la configuración: volúmenes y casillas, Dispositivos, Controladora, Encoders, Samples, Sistema y Grabación
-foreach ($c in @($grupoVol, $conf, $grupoDis, $grupoMidi, $grupoRadio, $grupoFx, $gen, $grupoGrab)) {
+foreach ($c in @($grupoVol, $conf, $grupoDis, $grupoMidi, $grupoRadio, $grupoFx, $grupoTeclas, $gen, $grupoGrab)) {
     if ($c -ne $null) { $flowConf.Controls.Add($c) }
 }
 $form.Controls.Remove($panel)
@@ -2936,8 +2953,34 @@ $form.Add_KeyPress({
 })
 
 # Atajos de teclado
+# Mapa de teclas elegido en la configuración: 'siempre' (el de siempre) o 'ana' (letras A a J cargan en los platos 1 a 10)
+$script:mapaTeclas = 'siempre'
+$script:rutaMapa = Join-Path $DirDatos 'mapa-teclas.txt'
+try { if ((Get-Content $script:rutaMapa -Raw -ErrorAction Stop).Trim() -eq 'ana') { $script:mapaTeclas = 'ana' } } catch {}
+$script:bibUltima = $null
+function CargarElegidaEnPlatoLetra($letra) {
+    $n = 'ABCDEFGHIJ'.IndexOf($letra) + 1
+    if ($n -lt 1 -or $n -gt $platos.Count) { return }
+    $pl = $platos[$n - 1]
+    if ($script:bibUltima -and (Test-Path $script:bibUltima)) {
+        if (CargarArchivoEnPlato $pl $script:bibUltima) { Decir ("Plato $n con " + (NombreCorto $script:bibUltima) + '.') }
+    } else {
+        CargarEnPlato $pl
+    }
+}
 $form.Add_KeyDown({
     param($s, $e)
+    if ($script:mapaTeclas -eq 'ana' -and -not $e.Control -and -not $e.Alt -and -not $e.Shift) {
+        $kc = [string]$e.KeyCode
+        if ($kc.Length -eq 1 -and 'ABCDEFGHIJ'.Contains($kc)) {
+            $c0 = $form.ActiveControl
+            if (-not ($c0 -is [System.Windows.Forms.TextBox] -or $c0 -is [System.Windows.Forms.ComboBox])) {
+                $e.SuppressKeyPress = $true
+                CargarElegidaEnPlatoLetra $kc
+                return
+            }
+        }
+    }
     if ($e.Control -and $e.Shift -and $e.KeyCode -eq 'M') {
         $e.SuppressKeyPress = $true
         $script:automix = -not $script:automix
@@ -3426,7 +3469,16 @@ function AbrirBiblioteca {
         $d.Close()
         if (CargarArchivoEnPlato $pl0 $ruta) { try { $pl0.BotonPlay.Focus() | Out-Null } catch {} }
     }
-    $lb.Add_KeyDown({ param($s2, $e2) if ($e2.KeyCode -eq 'Return') { $e2.SuppressKeyPress = $true; & $cargaElegida } })
+    $lb.Add_SelectedIndexChanged({ if ($lb.SelectedIndex -ge 0 -and $lb.SelectedIndex -lt $script:bibRutas.Count) { $script:bibUltima = $script:bibRutas[$lb.SelectedIndex] } })
+    $lb.Add_KeyDown({ param($s2, $e2)
+        if ($e2.KeyCode -eq 'Return') { $e2.SuppressKeyPress = $true; & $cargaElegida; return }
+        $kc2 = [string]$e2.KeyCode
+        if ($script:mapaTeclas -eq 'ana' -and -not $e2.Control -and -not $e2.Alt -and -not $e2.Shift -and $kc2.Length -eq 1 -and 'ABCDEFGHIJ'.Contains($kc2) -and $lb.SelectedIndex -ge 0) {
+            $e2.SuppressKeyPress = $true
+            $script:bibUltima = $script:bibRutas[$lb.SelectedIndex]
+            CargarElegidaEnPlatoLetra $kc2
+        }
+    })
 
     $bCar = New-Object System.Windows.Forms.Button
     $bCar.Text = "Cargar en el plato $($pl0.Num)"
