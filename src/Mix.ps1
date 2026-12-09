@@ -2704,13 +2704,13 @@ $cbMapa = New-Object System.Windows.Forms.ComboBox
 $cbMapa.DropDownStyle = 'DropDownList'
 $cbMapa.Left = 12; $cbMapa.Top = 28; $cbMapa.Width = 660
 [void]$cbMapa.Items.Add('Mix de siempre')
-[void]$cbMapa.Items.Add('Ana Lucía: las letras A a J cargan la canción elegida en los platos 1 a 10')
+[void]$cbMapa.Items.Add('Ana Lucía: A a J cargan en los platos 1 a 10, barra espaciadora es cue, como Virtual DJ')
 $cbMapa.AccessibleName = 'Mapa de teclas. Mix de siempre, o Ana Lucía, con las letras A a J para cargar en los platos 1 a 10. La barra espaciadora no cambia.'
 $cbMapa.SelectedIndex = $(if ($script:mapaTeclas -eq 'ana') { 1 } else { 0 })
 $cbMapa.Add_SelectedIndexChanged({
     if ($cbMapa.SelectedIndex -eq 1) { $script:mapaTeclas = 'ana' } else { $script:mapaTeclas = 'siempre' }
     try { Set-Content -Path $script:rutaMapa -Value $script:mapaTeclas -Encoding UTF8 } catch {}
-    if ($script:mapaTeclas -eq 'ana') { EstablecerEstado 'Mapa de Ana Lucía activo. Letras A a J cargan la canción elegida en los platos 1 a 10.' } else { EstablecerEstado 'Mapa de siempre activo.' }
+    if ($script:mapaTeclas -eq 'ana') { EstablecerEstado 'Mapa de Ana Lucía activo. Letras A a J cargan en los platos 1 a 10, la barra espaciadora es el cue y el resto de teclas sigue a Virtual DJ.' } else { EstablecerEstado 'Mapa de siempre activo.' }
 })
 $grupoTeclas.Controls.Add($cbMapa)
 # Orden dentro de la configuración: volúmenes y casillas, Dispositivos, Controladora, Encoders, Samples, Sistema y Grabación
@@ -2968,8 +2968,95 @@ function CargarElegidaEnPlatoLetra($letra) {
         CargarEnPlato $pl
     }
 }
+
+# Mapa de Ana Lucía: casi los mismos comandos de teclado que Virtual DJ (según su manual oficial), con la barra espaciadora como cue
+# y las letras A a J para cargar. Plato izquierdo = plato 1, plato derecho = plato 2.
+function PlatoParaCueAna {
+    $pl = PlatoDesdeFoco
+    if ($pl -eq $null -or [string]::IsNullOrWhiteSpace($pl.Archivo)) {
+        $pl = $null
+        foreach ($q in $platos) { if ($q.Sonando) { $pl = $q; break } }
+        if ($pl -eq $null) { foreach ($q in $platos) { if (-not [string]::IsNullOrWhiteSpace($q.Archivo)) { $pl = $q; break } } }
+    }
+    return $pl
+}
+function AjustarPitchAna($pl, $delta) {
+    $v = (LeerVelocidad $pl) + $delta
+    if ($v -lt 0.5) { $v = 0.5 }; if ($v -gt 2.0) { $v = 2.0 }
+    PonerVelocidad $pl $v
+    EstablecerEstado ("Plato $($pl.Num), velocidad " + [Math]::Round(($v - 1.0) * 100, 1) + " por ciento.")
+}
+function ParaAnaPlato($pl) {
+    PararPlato $pl
+    $pl.Sonando = $false; $pl.FadeActivo = $false
+    $pl.BotonPlay.Text = "Reproducir plato $($pl.Num)"
+    EstablecerEstado "Plato $($pl.Num) parado."
+}
+function HotCueAna($pl, $slot) {
+    if ([string]::IsNullOrWhiteSpace($pl.Archivo)) { EstablecerEstado "El plato $($pl.Num) no tiene música cargada."; return }
+    if ($script:hotCues.ContainsKey($pl.Archivo + '|' + $slot)) { IrAHotCue $pl $slot } else { FijarHotCue $pl $slot }
+}
+# Devuelve $true si la tecla era del mapa de Ana (ya atendida).
+function TeclaMapaAna($e) {
+    $kc = [string]$e.KeyCode
+    $c0 = $form.ActiveControl
+    if ($c0 -is [System.Windows.Forms.TextBox] -or $c0 -is [System.Windows.Forms.ComboBox]) { return $false }
+    if (-not $e.Control -and -not $e.Alt -and -not $e.Shift -and $kc -eq 'Space') {
+        $pl = PlatoParaCueAna
+        if ($pl -eq $null) { EstablecerEstado 'Ningún plato tiene música. Carga con las letras A a J.'; return $true }
+        if (-not $pl.CueEscuchando) { EmpezarEscuchaCue $pl }
+        return $true
+    }
+    if ($e.Alt -and -not $e.Control -and -not $e.Shift) {
+        $der = $false; $acc = ''
+        switch ($kc) {
+            'D1' { $acc = 'play' } 'D7' { $acc = 'play'; $der = $true }
+            'D2' { $acc = 'cue' } 'D8' { $acc = 'cue'; $der = $true }
+            'D3' { $acc = 'stop' } 'D9' { $acc = 'stop'; $der = $true }
+            'D4' { $acc = 'lazo' } 'D0' { $acc = 'lazo'; $der = $true }
+            'D5' { $acc = 'mitad' } 'OemMinus' { $acc = 'mitad'; $der = $true }
+            'D6' { $acc = 'doble' } 'Oemplus' { $acc = 'doble'; $der = $true }
+            'Q' { $acc = 'sync' } 'U' { $acc = 'sync'; $der = $true }
+            'I' { $acc = 'lento' } 'O' { $acc = 'rapido' }
+            'R' { $acc = 'pmenos' } 'T' { $acc = 'pmas' } 'Y' { $acc = 'preset' }
+            'P' { $acc = 'pmenos'; $der = $true } 'OemOpenBrackets' { $acc = 'pmas'; $der = $true } 'OemCloseBrackets' { $acc = 'preset'; $der = $true }
+        }
+        if ($acc -ne '') {
+            $pl = $platos[$(if ($der) { 1 } else { 0 })]
+            if ($kc -eq 'I' -or $kc -eq 'O') { $pl = $platos[$(if ($kc -eq 'O') { 1 } else { 0 })]; $acc = $(if ($kc -eq 'I') { 'lento' } else { 'rapido' }) }
+            switch ($acc) {
+                'play' { $pl.BotonPlay.PerformClick() }
+                'cue' { if (-not $pl.CueEscuchando) { EmpezarEscuchaCue $pl } }
+                'stop' { ParaAnaPlato $pl }
+                'lazo' { LazoAutomatico $pl }
+                'mitad' { CambiarTamanoLazo $pl 0.5 }
+                'doble' { CambiarTamanoLazo $pl 2.0 }
+                'sync' {
+                    $otro = $platos[$(if ($der) { 0 } else { 1 })]
+                    $ant = $script:bpmAuto; $script:bpmAuto = $true
+                    try { IgualarBpmNuevo $otro $pl } finally { $script:bpmAuto = $ant }
+                }
+                'lento' { EmpezarEmpuje $pl 0.96 }
+                'rapido' { EmpezarEmpuje $pl 1.04 }
+                'pmenos' { AjustarPitchAna $pl -0.002 }
+                'pmas' { AjustarPitchAna $pl 0.002 }
+                'preset' { PonerVelocidad $pl 1.0; EstablecerEstado "Plato $($pl.Num), velocidad normal." }
+            }
+            return $true
+        }
+        $pads = @{ 'A'=@(0,1); 'S'=@(0,2); 'D'=@(0,3); 'F'=@(0,4); 'Z'=@(0,5); 'X'=@(0,6); 'C'=@(0,7); 'V'=@(0,8);
+                   'J'=@(1,1); 'K'=@(1,2); 'L'=@(1,3); 'Oem1'=@(1,4); 'M'=@(1,5); 'Oemcomma'=@(1,6); 'OemPeriod'=@(1,7); 'OemQuestion'=@(1,8) }
+        if ($pads.ContainsKey($kc)) { HotCueAna $platos[$pads[$kc][0]] $pads[$kc][1]; return $true }
+    }
+    return $false
+}
 $form.Add_KeyDown({
     param($s, $e)
+    if ($script:mapaTeclas -eq 'ana') {
+        $manejada = $false
+        try { $manejada = TeclaMapaAna $e } catch { $manejada = $false }
+        if ($manejada) { $e.SuppressKeyPress = $true; $e.Handled = $true; return }
+    }
     if ($script:mapaTeclas -eq 'ana' -and -not $e.Control -and -not $e.Alt -and -not $e.Shift) {
         $kc = [string]$e.KeyCode
         if ($kc.Length -eq 1 -and 'ABCDEFGHIJ'.Contains($kc)) {
@@ -3844,6 +3931,21 @@ $form.Add_KeyUp({
     if ($e.KeyCode -eq 'A' -or $e.KeyCode -eq 'D') {
         $plE = PlatoDesdeFoco
         if ($plE -ne $null) { SoltarEmpuje $plE }
+    }
+})
+
+# Mapa de Ana: al soltar la barra espaciadora o Alt+2 / Alt+8 el plato vuelve al cue; al soltar Alt+I / Alt+O vuelve la velocidad
+$form.Add_KeyUp({
+    param($s, $e)
+    if ($script:mapaTeclas -ne 'ana') { return }
+    $kc = [string]$e.KeyCode
+    if ($kc -eq 'Space' -or $kc -eq 'D2' -or $kc -eq 'D8') {
+        foreach ($q in $platos) { if ($q.CueEscuchando) { TerminarEscuchaCue $q } }
+        if ($kc -eq 'Space') { $e.Handled = $true }
+    }
+    if ($kc -eq 'I' -or $kc -eq 'O') {
+        $q2 = $platos[$(if ($kc -eq 'O') { 1 } else { 0 })]
+        if ($q2.BendBase -ne $null) { SoltarEmpuje $q2 }
     }
 })
 
